@@ -1,0 +1,118 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using TMPro;
+
+public class QuestionCard : MonoBehaviour
+{
+    [SerializeField]
+    private TMP_Text questionText;
+    [SerializeField]
+    private TMP_Text shootingText;
+    [SerializeField]
+    private List<AnswerButton> answerButtons;
+
+    private Vector3 targetPosition;
+
+    [SerializeField]
+    private GameController gameController;
+    [SerializeField]
+    private ScoreController scoreController;
+
+    private int correctAnswerIndex;
+
+    private float targetPos = 800f;
+    private float speed = 700f;
+    
+
+    void Start()
+    {        
+        targetPosition = transform.position + new Vector3(targetPos, 0f, 0f);
+        SetupQuestion();
+        shootingText.gameObject.SetActive(false);
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        transform.position = Vector3.MoveTowards(transform.position, targetPosition, speed * Time.deltaTime);
+    }
+
+    public void Initialize(GameController _gameController, ScoreController _scoreController)
+    {
+        gameController = _gameController;
+        scoreController = _scoreController;
+    }
+
+    // Setting up our questions and answers
+    private void SetupQuestion()
+    {
+        Question question = QuestionGenerator.Instance.GenerateMathQuestion();
+        questionText.text = question.questionText;
+        correctAnswerIndex = Random.Range(0, answerButtons.Count);
+        int wrongAnswerIndex = 0;
+
+        for (var i = 0; i < answerButtons.Count; i++)
+        {
+            if (i == correctAnswerIndex)
+            {
+                answerButtons[i].Setup(answer.ToString(), true, this);
+            }
+            else
+            {
+                int randomAnswer;
+                do 
+                {
+                    randomAnswer = answer + Random.Range(-10, 10);
+                }
+                while(randomAnswer == answer); 
+
+                answerButtons[i].Setup(randomAnswer.ToString(), false, this);
+            }
+        }
+    }
+    // Checking which answer button was pressed, and whether its correct or false
+    public void OnAnswerSelected(AnswerButton answerButton)
+    {
+        shootingText.gameObject.SetActive(true);
+        if (answerButton.isCorrect)
+        {
+            answerButton.SetColor(Color.green);
+            gameController.SetAnsweredCorrectly(true);
+            shootingText.text = "GREAT JOB!";
+            shootingText.color = Color.green;
+            scoreController.SetScore(1 * scoreController.GetStreak());
+            scoreController.SetStreak(1);
+        }
+        else
+        {
+            answerButton.SetColor(Color.red);
+            gameController.SetAnsweredCorrectly(false);
+            shootingText.text = "NICE TRY!";
+            shootingText.color = Color.red;
+            answerButtons[correctAnswerIndex].SetColor(Color.green);
+            scoreController.ResetStreak();
+        }
+
+        for (var i = 0; i < answerButtons.Count; i++) 
+        {
+            answerButtons[i].DisableButton();
+        }
+
+        StartCoroutine(AnimateOut());
+    }
+
+    private IEnumerator AnimateOut() 
+    {
+
+        yield return new WaitForSeconds(3f);
+
+        targetPosition = transform.position + new Vector3(targetPos, 0f, 0f);
+
+        yield return new WaitForSeconds(1.5f);
+
+        gameController.SetGameplayState(GameController.GAMEPLAY_STATE.SHOOTING);
+        gameController.QuestionCardDestroyed();
+        Destroy(this.gameObject);
+    }
+}

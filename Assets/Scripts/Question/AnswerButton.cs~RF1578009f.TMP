@@ -1,0 +1,56 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class AnswerButton : MonoBehaviour
+{
+    [SerializeField] private Button button;
+    [SerializeField] private TMP_Text answerText;
+
+    private Image buttonImage;
+
+    private QuestionCard questionCard;
+
+    public bool isCorrect;
+
+    void Awake() 
+    {
+        buttonImage = GetComponenet<buttonImage>();
+    }
+
+    public void Setup(string text, bool correct, QuestionCard card)
+    {
+        answerText.text = text;
+        isCorrect = correct;
+        questionCard = card;
+
+        button.onClick.AddListener(OnClicked);
+
+    }
+
+    private void OnClicked() 
+    {
+        questionCard.OnAnswerSelected(this);
+    }
+
+    public void SetColor(Color color)
+    {
+        Image image = GetComponent<Image>();
+
+        image.color = color;
+    }
+
+    public void DisableButton() 
+    {
+        button.enabled = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (button != null)
+        {
+            button.onClick.RemoveListener(OnClicked);
+        }
+    }
+
+}

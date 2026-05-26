@@ -1,0 +1,99 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class GameController : MonoBehaviour
+{
+    [SerializeField] private Transform canvasTransform;
+    [SerializeField] private Button playButton;
+    [SerializeField] private GameObject gameLogo;
+    [SerializeField] private GameObject funzee;
+    [SerializeField] private GameObject questionCard;
+
+    public bool answeredCorrectly = false;
+
+    [SerializeField]
+    private FunzeeController funzeeController;
+    [SerializeField]
+    private ScoreController scoreController;
+
+    private QuestionCard currentQuestionCard;
+
+    public bool GetAnsweredCorrectly()
+    {
+        return answeredCorrectly;
+    }
+    public enum GAME_STATE 
+    {
+        START,
+        HTP,
+        PLAYING
+    }
+
+    public enum GAMEPLAY_STATE 
+    {
+        IDLE,
+        QUESTION,
+        SHOOTING
+    }
+
+
+    private GAME_STATE gameState = GAME_STATE.START;
+
+    private GAMEPLAY_STATE gameplayState = GAMEPLAY_STATE.IDLE;
+
+    public GAMEPLAY_STATE GetGameplayState() 
+    {
+        return gameplayState;
+    }
+
+    public void SetGameState(GAME_STATE _gameState) 
+    {
+        gameState = _gameState;
+        switch (gameState) 
+        {
+            case GAME_STATE.START:
+                funzee.gameObject.SetActive(false);
+                break;
+            case GAME_STATE.HTP:
+                break;
+            case GAME_STATE.PLAYING:
+                break;
+        }
+    }
+
+    public void SetGameplayState(GAMEPLAY_STATE _gameplayState)
+    {
+        gameplayState = _gameplayState;
+        switch (gameplayState)
+        {
+            case GAMEPLAY_STATE.QUESTION:
+
+                if (currentQuestionCard != null) return;
+
+                GameObject spawnedCard = Instantiate(questionCard, canvasTransform);
+                currentQuestionCard = spawnedCard.GetComponent<QuestionCard>();
+                currentQuestionCard.Initialize(this, scoreController);
+                break;
+            case GAMEPLAY_STATE.SHOOTING:
+                funzeeController.StartShooting(answeredCorrectly);
+                break;
+        }
+    }
+    // Start is called before the first frame update
+    void Start()
+    {
+        SetGameState(GAME_STATE.START);
+       
+    }
+    
+    // Play button on click
+    public void StartGame() 
+    {
+        SetGameState(GAME_STATE.HTP);
+        playButton.gameObject.SetActive(false);
+        gameLogo.SetActive(false);
+        funzee.SetActive(true);
+    }
+}
